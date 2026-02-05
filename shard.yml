@@ -1,0 +1,13 @@
+name: trad2simp
+version: 0.1.0
+
+authors:
+  - qtran
+
+crystal: ">= 1.0.0"
+
+license: Apache-2.0
+
+description: |
+  Traditional Chinese to Simplified Chinese conversion library.
+  Reimplements OpenCC functionality for Taiwan/Hong Kong variants.
