@@ -106,8 +106,32 @@ module Trad2Simp
     end
     chain.convert(text)
   end
+
+  # Detect the variant of Traditional Chinese text
+  # Returns Detector::Variant enum (Taiwan, HongKong, MainlandInTrad, Unknown)
+  def self.detect_variant(text : String) : Detector::Variant
+    Detector.detect_variant(text)
+  end
+
+  # Detect and return the recommended conversion profile
+  # Returns :tw2sp, :hk2s, or :t2s
+  def self.detect_profile(text : String) : Symbol
+    Detector.detect_profile(text)
+  end
+
+  # Auto-detect variant and convert using the appropriate profile
+  # Analyzes a sample of text to determine the best converter, then applies it
+  def self.convert(text : String, sample : String? = nil) : String
+    profile = detect_profile(sample || text)
+    case profile
+    when :tw2sp then tw2sp(text)
+    when :hk2s  then hk2s(text)
+    else             t2s(text)
+    end
+  end
 end
 
 require "./trad2simp/dictionary"
 require "./trad2simp/dict_group"
 require "./trad2simp/converter"
+require "./trad2simp/detector"

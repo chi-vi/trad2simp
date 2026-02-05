@@ -4,18 +4,14 @@ Traditional Chinese to Simplified Chinese conversion library for Crystal. Reimpl
 
 ## Features
 
+- **Automatic Profile Detection** - Detects HK, TW, or Mainland text and selects the right converter
 - **Standard Traditional → Simplified** (`t2s`)
-- **Taiwan Traditional → Simplified** (`tw2s`)
-- **Taiwan Traditional → Simplified with Mainland Chinese Idioms** (`tw2sp`)
+- **Taiwan Traditional → Simplified** (`tw2s`, `tw2sp` with idiom conversion)
 - **Hong Kong Traditional → Simplified** (`hk2s`)
-- **Trie-based conversion** with maximum forward matching.
-- **Sequential Conversion Chains** matching OpenCC's multi-pass architecture.
-- **Embedded Dictionaries**: All data is embedded at compile time for zero runtime I/O.
-- **100% Pass Rate** on official OpenCC test cases.
+- **Sequential Conversion Chains** matching OpenCC's multi-pass architecture
+- **Embedded Dictionaries** - Zero runtime I/O
 
 ## Installation
-
-Add this to your `shard.yml`:
 
 ```yaml
 dependencies:
@@ -28,26 +24,29 @@ dependencies:
 ```crystal
 require "trad2simp"
 
-# Generic Traditional → Simplified
-Trad2Simp.t2s("開放中文轉換")  # => "开放中文转换"
+# Auto-detect and convert (recommended for unknown sources)
+Trad2Simp.convert("我用滑鼠在螢幕上看影片")  # => "我用鼠标在屏幕上看视频"
 
-# Taiwan variant (handles Taiwan-specific character variants)
-Trad2Simp.tw2s("臺灣")  # => "台湾"
+# Or detect profile first, then convert
+profile = Trad2Simp.detect_profile(sample_text)  # => :tw2sp, :hk2s, or :t2s
+variant = Trad2Simp.detect_variant(sample_text)  # => Detector::Variant enum
 
-# Taiwan variant with Idiom conversion (e.g., 滑鼠 → 鼠标, 軟體 → 软件)
-Trad2Simp.tw2sp("用滑鼠點選正規表示式")  # => "用鼠标点击正则表达式"
-
-# Hong Kong variant
-Trad2Simp.hk2s("開放中文轉換")  # => "开放中文转换"
+# Manual mode selection
+Trad2Simp.t2s("開放中文轉換")                    # => "开放中文转换"
+Trad2Simp.tw2s("臺灣")                           # => "台湾"
+Trad2Simp.tw2sp("用滑鼠點選正規表示式")          # => "用鼠标点击正则表达式"
+Trad2Simp.hk2s("佢哋係咪喺度")                   # => "他们是不是在这"
 ```
 
-## How It Works
+## Profile Detection
 
-`trad2simp` correctly implements the OpenCC architecture:
+The detector analyzes text for regional markers:
 
-1.  **Sequential Conversion Chain**: Each mode (like `tw2s`) consists of multiple conversion steps. For example, `tw2s` first normalizes Taiwan variants to "OpenCC Standard Traditional" before performing the final Simplified conversion.
-2.  **DictGroup Semantics**: Within each step, multiple dictionaries are grouped. The engine uses a "first match in group" priority, ensuring that phrase-level exceptions take precedence over character mappings.
-3.  **Maximum Forward Matching**: Each pass uses a Trie-based maximum matching algorithm to find the longest possible phrase match at each position.
+| Profile | Detected When | Example Markers |
+|---------|---------------|-----------------|
+| `:tw2sp` | Taiwan vocabulary | 捷運, 便當, 螢幕, 網路, 滑鼠 |
+| `:hk2s` | Cantonese characters | 佢, 係, 唔, 喺, 嘅, 咗 |
+| `:t2s` | Mainland vocab in Traditional | 視頻, 網絡, 方便面, 地鐵 |
 
 ## License
 
